@@ -2,426 +2,994 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08111f">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
 <title>Yeniyalı Canlı Meteoroloji</title>
 
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:#07111f;
+color:#f4f7fb;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 
-body {
-  margin: 0;
-  background: #08111f;
-  color: #f5f7fa;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+header{
+padding:20px 16px 16px;
+background:linear-gradient(180deg,#0d2038,#091522);
+border-bottom:1px solid #20354e;
 }
 
-header {
-  padding: 20px 16px;
-  background: #0d1b2e;
-  border-bottom: 1px solid #22344d;
+h1{
+margin:0;
+font-size:25px;
+letter-spacing:-.4px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 24px;
+.sub{
+margin-top:5px;
+font-size:13px;
+color:#8fa5bd;
 }
 
-.subtitle {
-  margin-top: 5px;
-  color: #9fb0c7;
-  font-size: 14px;
+.status{
+margin-top:13px;
+padding:10px 12px;
+border-radius:10px;
+background:#13263b;
+font-size:13px;
+color:#ffd166;
 }
 
-.status {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #15253a;
-  color: #ffd166;
-  font-size: 13px;
+.status.ok{color:#6ee7a0}
+.status.err{color:#ff8080}
+
+main{
+max-width:1000px;
+margin:auto;
+padding:14px;
 }
 
-.status.ok {
-  color: #6ee7a0;
+.update{
+font-size:11px;
+color:#7f94ad;
+margin:4px 2px 14px;
 }
 
-.status.error {
-  color: #ff7b7b;
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
 }
 
-main {
-  padding: 14px;
-  max-width: 900px;
-  margin: auto;
+.card{
+background:#0e1e32;
+border:1px solid #213851;
+border-radius:15px;
+padding:14px;
 }
 
-.update {
-  color: #9fb0c7;
-  font-size: 12px;
-  margin: 8px 2px 14px;
+.big{
+grid-column:span 2;
+text-align:center;
+padding:20px;
 }
 
-.current {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.label{
+font-size:11px;
+color:#8da2bb;
+letter-spacing:.5px;
 }
 
-.card {
-  background: #101f33;
-  border: 1px solid #20334d;
-  border-radius: 14px;
-  padding: 15px;
+.value{
+margin-top:5px;
+font-size:22px;
+font-weight:700;
 }
 
-.card .label {
-  color: #8fa3bd;
-  font-size: 12px;
+.big .value{
+font-size:48px;
 }
 
-.card .value {
-  margin-top: 5px;
-  font-size: 23px;
-  font-weight: 700;
+.section{
+margin:24px 0 10px;
+font-size:18px;
+font-weight:700;
 }
 
-.big {
-  grid-column: span 2;
-  text-align: center;
+.rainbox{
+background:linear-gradient(145deg,#102941,#0c1c30);
+border:1px solid #294763;
+border-radius:16px;
+padding:16px;
 }
 
-.big .value {
-  font-size: 46px;
+.rainmain{
+font-size:25px;
+font-weight:800;
+margin-bottom:8px;
 }
 
-.section-title {
-  margin: 25px 2px 10px;
-  font-size: 17px;
-  font-weight: 700;
+.raininfo{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:8px;
+margin-top:12px;
 }
 
-.hours {
-  display: flex;
-  overflow-x: auto;
-  gap: 9px;
-  padding-bottom: 5px;
+.rainitem{
+background:#0a1829;
+border-radius:10px;
+padding:10px;
 }
 
-.hour {
-  min-width: 115px;
-  background: #101f33;
-  border: 1px solid #20334d;
-  border-radius: 13px;
-  padding: 12px;
+.rainitem small{
+display:block;
+color:#8196af;
+font-size:10px;
 }
 
-.hour-time {
-  color: #a9b9cd;
-  font-size: 12px;
+.rainitem strong{
+display:block;
+font-size:16px;
+margin-top:4px;
 }
 
-.hour-temp {
-  font-size: 22px;
-  font-weight: 700;
-  margin: 8px 0;
+.hours{
+display:flex;
+overflow-x:auto;
+gap:9px;
+padding-bottom:5px;
 }
 
-.hour-rain {
-  color: #6bbcff;
-  font-size: 13px;
+.hour{
+min-width:120px;
+background:#0e1e32;
+border:1px solid #213851;
+border-radius:13px;
+padding:12px;
 }
 
-.hour-mm {
-  color: #b7c4d5;
-  font-size: 12px;
-  margin-top: 5px;
+.hourtime{
+color:#93a8c0;
+font-size:11px;
 }
 
-.footer {
-  margin: 25px 0;
-  color: #71839b;
-  font-size: 11px;
-  line-height: 1.5;
+.hourtemp{
+font-size:23px;
+font-weight:700;
+margin:7px 0;
+}
+
+.blue{
+color:#63b7ff;
+}
+
+.snow{
+color:#ccecff;
+}
+
+.mapbox{
+border:1px solid #213851;
+border-radius:16px;
+overflow:hidden;
+background:#0d1a2b;
+}
+
+#map{
+height:420px;
+width:100%;
+}
+
+.radarbar{
+padding:10px;
+display:flex;
+gap:7px;
+overflow-x:auto;
+background:#0d1c2e;
+}
+
+button{
+border:1px solid #31506f;
+background:#142a42;
+color:white;
+border-radius:9px;
+padding:9px 12px;
+white-space:nowrap;
+}
+
+button.active{
+background:#1f527d;
+}
+
+.models{
+display:grid;
+gap:9px;
+}
+
+.model{
+background:#0e1e32;
+border:1px solid #213851;
+border-radius:13px;
+padding:13px;
+}
+
+.modeltop{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.modelname{
+font-weight:800;
+}
+
+.modelval{
+font-size:19px;
+font-weight:800;
+}
+
+.bar{
+height:7px;
+background:#172b41;
+border-radius:10px;
+overflow:hidden;
+margin-top:9px;
+}
+
+.bar i{
+display:block;
+height:100%;
+background:#55aef5;
+}
+
+.consensus{
+text-align:center;
+padding:18px;
+border-radius:15px;
+background:#0e1e32;
+border:1px solid #213851;
+}
+
+.consensus strong{
+font-size:35px;
+display:block;
+}
+
+.signature{
+position:fixed;
+right:13px;
+bottom:13px;
+z-index:9999;
+text-align:right;
+pointer-events:none;
+padding:7px 10px;
+border-radius:10px;
+background:rgba(7,17,31,.78);
+border:1px solid rgba(120,160,195,.18);
+backdrop-filter:blur(8px);
+}
+
+.signature .name{
+font-family:"Brush Script MT","Segoe Script",cursive;
+font-size:20px;
+font-style:italic;
+color:#dbeeff;
+}
+
+.signature .sigsub{
+font-size:7px;
+letter-spacing:1.5px;
+color:#7089a4;
+margin-top:-2px;
+}
+
+.note{
+font-size:10px;
+line-height:1.5;
+color:#71859d;
+margin:15px 2px 50px;
+}
+
+.errorbox{
+display:none;
+margin-top:10px;
+padding:10px;
+border-radius:10px;
+background:#35151b;
+color:#ff9da5;
+font-size:11px;
+}
+
+@media(min-width:700px){
+.grid{
+grid-template-columns:repeat(4,1fr);
+}
+.big{
+grid-column:span 4;
+}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>🌦️ Yeniyalı Canlı Meteoroloji</h1>
-  <div class="subtitle">
-    Körfez / Kocaeli — Yeniyalı
-  </div>
+<div class="signature">
+<div class="name">Harun Gürses</div>
+<div class="sigsub">YENİYALI METEOROLOJİ</div>
+</div>
 
-  <div id="status" class="status">
-    🟡 Veri bağlantısı kuruluyor...
-  </div>
+<header>
+<h1>🌦️ Yeniyalı Canlı Meteoroloji</h1>
+<div class="sub">Körfez / Kocaeli • Yeniyalı</div>
+
+<div id="status" class="status">
+🟡 Veri bağlantısı kuruluyor...
+</div>
 </header>
 
 <main>
 
-  <div id="update" class="update">
-    Veri bekleniyor...
-  </div>
+<div id="update" class="update">
+Veri bekleniyor...
+</div>
 
-  <div class="current">
+<div class="grid">
 
-    <div class="card big">
-      <div class="label">SICAKLIK</div>
-      <div id="temp" class="value">-- °C</div>
-    </div>
+<div class="card big">
+<div class="label">ANLIK SICAKLIK</div>
+<div id="temp" class="value">-- °C</div>
+<div id="weather">--</div>
+</div>
 
-    <div class="card">
-      <div class="label">NEM</div>
-      <div id="humidity" class="value">-- %</div>
-    </div>
+<div class="card">
+<div class="label">NEM</div>
+<div id="humidity" class="value">-- %</div>
+</div>
 
-    <div class="card">
-      <div class="label">YAĞIŞ</div>
-      <div id="precip" class="value">-- mm</div>
-    </div>
+<div class="card">
+<div class="label">YAĞIŞ</div>
+<div id="precip" class="value">-- mm</div>
+</div>
 
-    <div class="card">
-      <div class="label">BULUT</div>
-      <div id="cloud" class="value">-- %</div>
-    </div>
+<div class="card">
+<div class="label">BULUT</div>
+<div id="cloud" class="value">-- %</div>
+</div>
 
-    <div class="card">
-      <div class="label">BASINÇ</div>
-      <div id="pressure" class="value">-- hPa</div>
-    </div>
+<div class="card">
+<div class="label">BASINÇ</div>
+<div id="pressure" class="value">-- hPa</div>
+</div>
 
-    <div class="card">
-      <div class="label">RÜZGÂR</div>
-      <div id="wind" class="value">-- km/sa</div>
-    </div>
+<div class="card">
+<div class="label">RÜZGÂR</div>
+<div id="wind" class="value">-- km/sa</div>
+</div>
 
-    <div class="card">
-      <div class="label">RÜZGÂR HAMLESİ</div>
-      <div id="gust" class="value">-- km/sa</div>
-    </div>
+<div class="card">
+<div class="label">HAMLE</div>
+<div id="gust" class="value">-- km/sa</div>
+</div>
 
-    <div class="card">
-      <div class="label">HAVA</div>
-      <div id="weather" class="value">--</div>
-    </div>
+<div class="card">
+<div class="label">KAR</div>
+<div id="snow" class="value">-- cm</div>
+</div>
 
-  </div>
+</div>
 
-  <div class="section-title">
-    ☔ Önümüzdeki saatler
-  </div>
+<div class="section">🌧️ Yağış Takibi</div>
 
-  <div id="hours" class="hours">
-    <div class="hour">Veri bekleniyor...</div>
-  </div>
+<div class="rainbox">
 
-  <div class="footer">
-    Kaynak: Open-Meteo hava modeli verileri.<br>
-    Konum: Körfez / Yeniyalı.
-  </div>
+<div id="rainmain" class="rainmain">
+Yağış analizi yapılıyor...
+</div>
+
+<div id="raintext">
+Veriler modellerden alınıyor.
+</div>
+
+<div class="raininfo">
+
+<div class="rainitem">
+<small>1 SAAT</small>
+<strong id="rain1">-- mm</strong>
+</div>
+
+<div class="rainitem">
+<small>3 SAAT</small>
+<strong id="rain3">-- mm</strong>
+</div>
+
+<div class="rainitem">
+<small>6 SAAT</small>
+<strong id="rain6">-- mm</strong>
+</div>
+
+<div class="rainitem">
+<small>YAĞIŞ BAŞLANGICI</small>
+<strong id="rainstart">--</strong>
+</div>
+
+</div>
+
+</div>
+
+<div class="section">🗺️ Canlı Radar</div>
+
+<div class="mapbox">
+
+<div id="map"></div>
+
+<div class="radarbar">
+
+<button id="play">▶ Radar Animasyonu</button>
+<button id="latest" class="active">Son Radar</button>
+
+</div>
+
+</div>
+
+<div class="section">⏱️ Radar / Yağış Durumu</div>
+
+<div class="rainbox">
+
+<div id="radarstatus" class="rainmain">
+Radar yükleniyor...
+</div>
+
+<div id="radartime">
+Radar zamanı hesaplanıyor...
+</div>
+
+</div>
+
+<div class="section">🕐 Önümüzdeki 12 Saat</div>
+
+<div id="hours" class="hours">
+<div class="hour">Veri bekleniyor...</div>
+</div>
+
+<div class="section">🧠 Model Karşılaştırması</div>
+
+<div class="models">
+
+<div class="model">
+<div class="modeltop">
+<div class="modelname">ECMWF IFS</div>
+<div id="ecmwfVal" class="modelval">-- mm</div>
+</div>
+<div class="bar"><i id="ecmwfBar" style="width:0%"></i></div>
+</div>
+
+<div class="model">
+<div class="modeltop">
+<div class="modelname">NOAA GFS</div>
+<div id="gfsVal" class="modelval">-- mm</div>
+</div>
+<div class="bar"><i id="gfsBar" style="width:0%"></i></div>
+</div>
+
+<div class="model">
+<div class="modeltop">
+<div class="modelname">DWD ICON</div>
+<div id="iconVal" class="modelval">-- mm</div>
+</div>
+<div class="bar"><i id="iconBar" style="width:0%"></i></div>
+</div>
+
+</div>
+
+<div class="section">📊 Model Uzlaşması</div>
+
+<div class="consensus">
+<strong id="consensus">--%</strong>
+<span id="consensusText">Modeller karşılaştırılıyor...</span>
+</div>
+
+<div class="errorbox" id="errorbox"></div>
+
+<div class="note">
+Veri kaynakları: Open-Meteo / ECMWF / NOAA GFS / DWD ICON ve RainViewer radar.
+Radar görüntüsü geçmiş radar karelerinden oluşturulur. Radar verisi ile model tahmini ayrı gösterilir.
+</div>
 
 </main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 
 const LAT = 40.767142;
 const LON = 29.779538;
 
-const API =
-  "https://api.open-meteo.com/v1/forecast" +
-  "?latitude=" + LAT +
-  "&longitude=" + LON +
-  "&current=" +
-  "temperature_2m," +
-  "relative_humidity_2m," +
-  "precipitation," +
-  "rain," +
-  "snowfall," +
-  "weather_code," +
-  "cloud_cover," +
-  "pressure_msl," +
-  "wind_speed_10m," +
-  "wind_gusts_10m" +
-  "&hourly=" +
-  "temperature_2m," +
-  "precipitation_probability," +
-  "precipitation," +
-  "rain," +
-  "snowfall," +
-  "weather_code," +
-  "cloud_cover," +
-  "wind_speed_10m" +
-  "&forecast_hours=24" +
-  "&timezone=Europe%2FIstanbul" +
-  "&wind_speed_unit=kmh" +
-  "&precipitation_unit=mm";
+const BASE =
+"https://api.open-meteo.com/";
 
-function weatherText(code) {
+const COMMON =
+"latitude="+LAT+
+"&longitude="+LON+
+"&timezone=Europe%2FIstanbul"+
+"&forecast_hours=24"+
+"&wind_speed_unit=kmh"+
+"&precipitation_unit=mm";
 
-  const map = {
-    0: "☀️ Açık",
-    1: "🌤️ Çoğunlukla açık",
-    2: "⛅ Parçalı bulutlu",
-    3: "☁️ Kapalı",
-    45: "🌫️ Sis",
-    48: "🌫️ Donan sis",
-    51: "🌦️ Hafif çisenti",
-    53: "🌦️ Çisenti",
-    55: "🌧️ Yoğun çisenti",
-    61: "🌧️ Hafif yağmur",
-    63: "🌧️ Yağmur",
-    65: "🌧️ Kuvvetli yağmur",
-    71: "🌨️ Hafif kar",
-    73: "🌨️ Kar",
-    75: "❄️ Yoğun kar",
-    80: "🌦️ Hafif sağanak",
-    81: "🌧️ Sağanak",
-    82: "⛈️ Kuvvetli sağanak",
-    95: "⛈️ Gök gürültülü",
-    96: "⛈️ Dolu ihtimali",
-    99: "⛈️ Kuvvetli dolu ihtimali"
-  };
+const HOURLY =
+"temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m";
 
-  return map[code] || "🌡️ Belirsiz";
+let radarFrames=[];
+let radarLayer=null;
+let radarIndex=0;
+let radarTimer=null;
+
+function weatherText(c){
+
+const m={
+0:"☀️ Açık",
+1:"🌤️ Çoğunlukla açık",
+2:"⛅ Parçalı bulutlu",
+3:"☁️ Kapalı",
+45:"🌫️ Sis",
+48:"🌫️ Donan sis",
+51:"🌦️ Hafif çisenti",
+53:"🌦️ Çisenti",
+55:"🌧️ Yoğun çisenti",
+61:"🌧️ Hafif yağmur",
+63:"🌧️ Yağmur",
+65:"🌧️ Kuvvetli yağmur",
+71:"🌨️ Hafif kar",
+73:"🌨️ Kar",
+75:"❄️ Yoğun kar",
+80:"🌦️ Hafif sağanak",
+81:"🌧️ Sağanak",
+82:"⛈️ Kuvvetli sağanak",
+95:"⛈️ Gök gürültülü",
+96:"⛈️ Dolu ihtimali",
+99:"⛈️ Kuvvetli dolu"
+};
+
+return m[c] || "🌡️ Belirsiz";
 }
 
-function formatHour(time) {
-  const d = new Date(time);
-  return d.toLocaleTimeString("tr-TR", {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+function hourText(t){
+return new Date(t).toLocaleTimeString("tr-TR",{
+hour:"2-digit",
+minute:"2-digit"
+});
 }
 
-async function loadWeather() {
+function setError(e){
 
-  const status = document.getElementById("status");
+document.getElementById("errorbox").style.display="block";
+document.getElementById("errorbox").textContent=
+"Teknik bilgi: "+e.message;
 
-  try {
-
-    status.className = "status";
-    status.textContent = "🟡 Veri güncelleniyor...";
-
-    const response = await fetch(API, {
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("API HTTP " + response.status);
-    }
-
-    const data = await response.json();
-
-    if (!data.current) {
-      throw new Error("API geçerli veri döndürmedi.");
-    }
-
-    const c = data.current;
-
-    document.getElementById("temp").textContent =
-      Math.round(c.temperature_2m) + " °C";
-
-    document.getElementById("humidity").textContent =
-      Math.round(c.relative_humidity_2m) + " %";
-
-    document.getElementById("precip").textContent =
-      Number(c.precipitation).toFixed(1) + " mm";
-
-    document.getElementById("cloud").textContent =
-      Math.round(c.cloud_cover) + " %";
-
-    document.getElementById("pressure").textContent =
-      Math.round(c.pressure_msl) + " hPa";
-
-    document.getElementById("wind").textContent =
-      Math.round(c.wind_speed_10m) + " km/sa";
-
-    document.getElementById("gust").textContent =
-      Math.round(c.wind_gusts_10m) + " km/sa";
-
-    document.getElementById("weather").textContent =
-      weatherText(c.weather_code);
-
-    const now = new Date();
-
-    document.getElementById("update").textContent =
-      "Son güncelleme: " +
-      now.toLocaleString("tr-TR");
-
-    const h = data.hourly;
-
-    let html = "";
-
-    for (let i = 0; i < Math.min(24, h.time.length); i++) {
-
-      const rainChance =
-        h.precipitation_probability[i] ?? 0;
-
-      const precipitation =
-        h.precipitation[i] ?? 0;
-
-      const temp =
-        h.temperature_2m[i];
-
-      const code =
-        h.weather_code[i];
-
-      html += `
-        <div class="hour">
-
-          <div class="hour-time">
-            ${formatHour(h.time[i])}
-          </div>
-
-          <div class="hour-temp">
-            ${Math.round(temp)}°
-          </div>
-
-          <div>
-            ${weatherText(code)}
-          </div>
-
-          <div class="hour-rain">
-            ☔ ${Math.round(rainChance)}%
-          </div>
-
-          <div class="hour-mm">
-            💧 ${Number(precipitation).toFixed(1)} mm
-          </div>
-
-        </div>
-      `;
-    }
-
-    document.getElementById("hours").innerHTML = html;
-
-    status.className = "status ok";
-    status.textContent =
-      "🟢 CANLI VERİ GELİYOR";
-
-  } catch (error) {
-
-    console.error(error);
-
-    status.className = "status error";
-
-    status.textContent =
-      "🔴 VERİ ALINAMADI: " + error.message;
-
-  }
 }
 
-loadWeather();
+async function getJSON(url){
 
-/*
-  5 dakikada bir güncelle.
-*/
-setInterval(loadWeather, 5 * 60 * 1000);
+const r=await fetch(url,{cache:"no-store"});
+
+if(!r.ok)
+throw new Error("HTTP "+r.status);
+
+return await r.json();
+
+}
+
+async function loadMain(){
+
+const url=
+BASE+"v1/forecast?"+
+COMMON+
+"&current=temperature_2m,relative_humidity_2m,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_gusts_10m"+
+"&hourly="+HOURLY;
+
+const d=await getJSON(url);
+
+const c=d.current;
+
+document.getElementById("temp").textContent=
+Math.round(c.temperature_2m)+" °C";
+
+document.getElementById("humidity").textContent=
+Math.round(c.relative_humidity_2m)+" %";
+
+document.getElementById("precip").textContent=
+Number(c.precipitation).toFixed(1)+" mm";
+
+document.getElementById("cloud").textContent=
+Math.round(c.cloud_cover)+" %";
+
+document.getElementById("pressure").textContent=
+Math.round(c.pressure_msl)+" hPa";
+
+document.getElementById("wind").textContent=
+Math.round(c.wind_speed_10m)+" km/sa";
+
+document.getElementById("gust").textContent=
+Math.round(c.wind_gusts_10m)+" km/sa";
+
+document.getElementById("snow").textContent=
+Number(c.snowfall).toFixed(1)+" cm";
+
+document.getElementById("weather").textContent=
+weatherText(c.weather_code);
+
+const h=d.hourly;
+
+let html="";
+
+for(let i=0;i<Math.min(12,h.time.length);i++){
+
+html+=`
+<div class="hour">
+<div class="hourtime">${hourText(h.time[i])}</div>
+<div class="hourtemp">${Math.round(h.temperature_2m[i])}°</div>
+<div>${weatherText(h.weather_code[i])}</div>
+<div class="blue">☔ ${Math.round(h.precipitation_probability[i]||0)}%</div>
+<div>💧 ${Number(h.precipitation[i]||0).toFixed(1)} mm</div>
+<div class="snow">❄️ ${Number(h.snowfall[i]||0).toFixed(1)} cm</div>
+</div>
+`;
+
+}
+
+document.getElementById("hours").innerHTML=html;
+
+let one=0,three=0,six=0;
+
+for(let i=0;i<h.time.length;i++){
+
+if(i<1) one+=Number(h.precipitation[i]||0);
+if(i<3) three+=Number(h.precipitation[i]||0);
+if(i<6) six+=Number(h.precipitation[i]||0);
+
+}
+
+document.getElementById("rain1").textContent=
+one.toFixed(1)+" mm";
+
+document.getElementById("rain3").textContent=
+three.toFixed(1)+" mm";
+
+document.getElementById("rain6").textContent=
+six.toFixed(1)+" mm";
+
+let start="Yağış beklenmiyor";
+
+for(let i=0;i<Math.min(12,h.time.length);i++){
+
+const p=Number(h.precipitation[i]||0);
+const chance=Number(h.precipitation_probability[i]||0);
+
+if(p>=0.1 || chance>=50){
+
+start=hourText(h.time[i]);
+break;
+
+}
+
+}
+
+document.getElementById("rainstart").textContent=start;
+
+document.getElementById("rainmain").textContent=
+c.precipitation>0
+?"🌧️ Şu anda yağış var"
+:"🌤️ Şu anda belirgin yağış yok";
+
+document.getElementById("raintext").textContent=
+"Model tahmini başlangıç zamanı: "+start;
+
+document.getElementById("update").textContent=
+"Son güncelleme: "+
+new Date().toLocaleString("tr-TR");
+
+return d;
+
+}
+
+async function loadModel(name,endpoint){
+
+const url=
+BASE+endpoint+"?"+
+COMMON+
+"&hourly=precipitation,precipitation_probability,rain,snowfall,weather_code";
+
+return await getJSON(url);
+
+}
+
+function modelRain(d){
+
+if(!d || !d.hourly)
+return 0;
+
+let total=0;
+
+for(let i=0;i<Math.min(6,d.hourly.precipitation.length);i++)
+total+=Number(d.hourly.precipitation[i]||0);
+
+return total;
+
+}
+
+async function loadModels(){
+
+const results=await Promise.allSettled([
+
+loadModel("ECMWF","v1/ecmwf"),
+
+loadModel("GFS","v1/gfs"),
+
+loadModel("ICON","v1/dwd-icon")
+
+]);
+
+const vals=results.map(x=>
+x.status==="fulfilled"?modelRain(x.value):null
+);
+
+const names=["ecmwf","gfs","icon"];
+
+vals.forEach((v,i)=>{
+
+if(v===null)return;
+
+document.getElementById(names[i]+"Val").textContent=
+v.toFixed(1)+" mm";
+
+const width=Math.min(100,v*12);
+
+document.getElementById(names[i]+"Bar").style.width=
+width+"%";
+
+});
+
+const valid=vals.filter(v=>v!==null);
+
+if(valid.length){
+
+const avg=
+valid.reduce((a,b)=>a+b,0)/valid.length;
+
+let agreement=0;
+
+if(valid.length>=2){
+
+let close=0;
+
+for(let i=0;i<valid.length;i++)
+for(let j=i+1;j<valid.length;j++){
+
+const a=valid[i];
+const b=valid[j];
+
+if(Math.abs(a-b)<=Math.max(0.5,Math.max(a,b)*0.35))
+close++;
+
+}
+
+const pairs=valid.length*(valid.length-1)/2;
+
+agreement=Math.round((close/pairs)*100);
+
+}
+
+document.getElementById("consensus").textContent=
+agreement+"%";
+
+document.getElementById("consensusText").textContent=
+agreement>=67
+?"Modeller büyük ölçüde aynı yönde."
+:agreement>=34
+?"Modeller arasında belirgin fark var."
+:"Modeller oldukça farklı.";
+
+}
+
+}
+
+async function loadRadar(){
+
+const d=await getJSON(
+"https://api.rainviewer.com/public/weather-maps.json"
+);
+
+if(!d.radar || !d.radar.past)
+throw new Error("Radar zaman çizelgesi alınamadı.");
+
+radarFrames=d.radar.past;
+
+if(!radarFrames.length)
+throw new Error("Radar karesi bulunamadı.");
+
+radarIndex=radarFrames.length-1;
+
+showRadar(radarIndex);
+
+const latest=
+radarFrames[radarFrames.length-1];
+
+const age=
+Math.max(0,
+Math.round((Date.now()/1000-latest.time)/60));
+
+document.getElementById("radarstatus").textContent=
+"🟢 Radar aktif";
+
+document.getElementById("radartime").textContent=
+"Son radar karesi yaklaşık "+age+" dakika önce.";
+
+}
+
+function showRadar(i){
+
+if(!radarFrames.length)return;
+
+radarIndex=i;
+
+const f=radarFrames[i];
+
+if(radarLayer)
+map.removeLayer(radarLayer);
+
+const url=
+radarHost+
+f.path+
+"/256/{z}/{x}/{y}/2/1_1.png";
+
+radarLayer=L.tileLayer(url,{
+opacity:.65,
+tileSize:256,
+maxZoom:7,
+zIndex:500
+});
+
+radarLayer.addTo(map);
+
+}
+
+let radarHost="";
+
+async function initRadar(){
+
+const d=await getJSON(
+"https://api.rainviewer.com/public/weather-maps.json"
+);
+
+radarHost=d.host;
+radarFrames=d.radar.past||[];
+
+if(!radarFrames.length)
+throw new Error("Radar verisi yok.");
+
+radarIndex=radarFrames.length-1;
+
+showRadar(radarIndex);
+
+const latest=radarFrames[radarIndex];
+
+const age=Math.max(
+0,
+Math.round((Date.now()/1000-latest.time)/60)
+);
+
+document.getElementById("radarstatus").textContent=
+"🟢 CANLI RADAR";
+
+document.getElementById("radartime").textContent=
+"Son radar: yaklaşık "+age+" dakika önce.";
+
+}
+
+const map=L.map("map",{
+zoomControl:true,
+preferCanvas:true
+}).setView([LAT,LON],10);
+
+L.tileLayer(
+"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+{
+maxZoom:19,
+attribution:"© OpenStreetMap"
+}
+).addTo(map);
+
+L.marker([LAT,LON])
+.addTo(map)
+.bindPopup("<b>YENİYALI</b><br>Körfez / Kocaeli")
+.openPopup();
+
+document.getElementById("latest").onclick=()=>{
+
+if(radarFrames.length)
+showRadar(radarFrames.length-1);
+
+};
+
+document.getElementById("play").onclick=()=>{
+
+if(radarTimer){
+
+clearInterval(radarTimer);
+radarTimer=null;
+
+document.getElementById("play").textContent=
+"▶ Radar Animasyonu";
+
+return;
+
+}
+
+document.getElementById("play").textContent=
+"⏸ Durdur";
+
+let i=0;
+
+radarTimer=setInterval(()=>{
+
+if(i>=radarFrames.length){
+
+i=0;
+
+}
+
+showRadar(i++);
+
+},700);
+
+};
+
+async function loadAll(){
+
+try{
+
+document.getElementById("status").className="status";
+document.getElementById("status").textContent=
+"🟡 Veriler güncelleniyor...";
+
+await loadMain();
+
+await loadModels();
+
+await initRadar();
+
+document.getElementById("status").className=
+"status ok";
+
+document.getElementById("status").textContent=
+"🟢 CANLI VERİ AKIYOR";
+
+}
+
+catch(e){
+
+console.error(e);
+
+document.getElementById("status").className=
+"status err";
+
+document.getElementById("status").textContent=
+"🔴 Veri bağlantısında sorun var";
+
+setError(e);
+
+}
+
+}
+
+loadAll();
+
+setInterval(loadAll,5*60*1000);
 
 </script>
 
