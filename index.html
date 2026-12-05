@@ -1,540 +1,484 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06111d">
+<meta name="theme-color" content="#07121f">
 <title>Yeniyalı Canlı Meteoroloji</title>
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
+:root{
+--bg:#07121f;
+--panel:#0c1c2c;
+--panel2:#10243a;
+--line:#24425b;
+--text:#f4f8fc;
+--muted:#8198ad;
+--blue:#63c5ff;
+--green:#6de4a0;
+--warn:#ffd16a;
+--red:#ff8585
+}
+
 *{box-sizing:border-box}
 
 html,body{
 margin:0;
-padding:0;
-background:#06111d;
-color:#f4f8fc;
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif
 }
 
-body{
-min-height:100vh;
-overflow-x:hidden;
-}
+body{min-height:100vh}
 
 .app{
 max-width:1100px;
 margin:auto;
-padding:18px;
+padding:14px
 }
 
 .top{
 display:flex;
 justify-content:space-between;
-align-items:center;
-gap:15px;
-margin-bottom:16px;
+gap:12px;
+align-items:flex-start;
+margin-bottom:14px
 }
 
 .brand small{
 display:block;
-font-size:11px;
-font-weight:800;
+color:var(--blue);
+font-weight:900;
 letter-spacing:2px;
-color:#65bfff;
+font-size:11px
 }
 
 .brand h1{
 margin:4px 0;
-font-size:30px;
-letter-spacing:-1px;
+font-size:28px
 }
 
 .brand p{
 margin:0;
-font-size:13px;
-color:#8198ad;
+color:var(--muted);
+font-size:12px
 }
 
 .live{
-padding:9px 13px;
-border-radius:20px;
-background:#0b2b23;
-border:1px solid #245d4b;
-color:#72e6a6;
-font-size:11px;
-font-weight:800;
-white-space:nowrap;
+padding:8px 11px;
+border-radius:18px;
+background:#0c2a23;
+border:1px solid #275d4c;
+color:var(--green);
+font-size:10px;
+font-weight:900;
+white-space:nowrap
 }
 
 .hero{
 position:relative;
 overflow:hidden;
-border-radius:27px;
-padding:24px;
-margin-bottom:15px;
-background:
-radial-gradient(circle at 85% 20%,#194a68 0,#102d43 30%,#0b1d2e 68%);
-border:1px solid #285775;
-box-shadow:0 18px 45px rgba(0,0,0,.28);
-}
-
-.hero:after{
-content:"";
-position:absolute;
-right:-100px;
-top:-120px;
-width:350px;
-height:350px;
-border-radius:50%;
-border:1px solid rgba(100,200,255,.18);
-box-shadow:
-0 0 0 30px rgba(100,200,255,.03),
-0 0 0 70px rgba(100,200,255,.025),
-0 0 0 120px rgba(100,200,255,.018);
+border:1px solid #2a5c7c;
+border-radius:24px;
+padding:20px;
+background:radial-gradient(circle at 85% 15%,#174c6b,#0e2a40 35%,#0b1b2b 75%);
+margin-bottom:12px
 }
 
 .heroLabel{
-font-size:12px;
+font-size:10px;
 font-weight:900;
-letter-spacing:1.6px;
-color:#72c8ff;
+letter-spacing:1.4px;
+color:var(--blue)
 }
 
 .hero h2{
-margin:9px 0 3px;
-font-size:30px;
+margin:7px 0 2px;
+font-size:25px
 }
 
 .eta{
 display:flex;
 align-items:baseline;
-gap:12px;
-margin-top:8px;
+gap:8px
 }
 
 .eta strong{
-font-size:64px;
-line-height:1;
+font-size:58px;
+line-height:1
 }
 
 .eta span{
-font-size:14px;
+font-size:12px;
 color:#91aabd;
-font-weight:700;
+font-weight:800
 }
 
 .heroText{
-font-size:20px;
-font-weight:700;
-margin-top:12px;
+font-size:17px;
+font-weight:800;
+margin-top:8px
 }
 
 .heroMeta{
-margin-top:10px;
-font-size:12px;
-color:#9cb1c3;
+font-size:11px;
+color:#9bb0c1;
+margin-top:7px;
+line-height:1.45
 }
 
-.weatherEffects{
+.effect{
 position:absolute;
-right:35px;
-bottom:20px;
-width:190px;
-height:125px;
-pointer-events:none;
+right:18px;
+bottom:10px;
+width:155px;
+height:105px;
 opacity:.75;
+pointer-events:none
 }
 
 .cloud{
 position:absolute;
-right:10px;
-top:5px;
-width:125px;
-height:45px;
-border-radius:30px;
-background:#223f55;
+right:8px;
+top:8px;
+width:105px;
+height:38px;
+background:#28465a;
+border-radius:30px
 }
 
-.cloud:before,
-.cloud:after{
+.cloud:before,.cloud:after{
 content:"";
 position:absolute;
-border-radius:50%;
-background:#284a61;
+background:#2d5065;
+border-radius:50%
 }
 
 .cloud:before{
-width:62px;
-height:62px;
-left:18px;
-top:-29px;
+width:52px;
+height:52px;
+left:15px;
+top:-25px
 }
 
 .cloud:after{
-width:78px;
-height:78px;
-right:15px;
-top:-38px;
+width:64px;
+height:64px;
+right:10px;
+top:-31px
 }
 
-.rainDrop{
+.drop{
 position:absolute;
 width:2px;
-height:20px;
-background:#5dc7ff;
+height:18px;
+background:#67c9ff;
 transform:rotate(18deg);
-animation:rain 1s linear infinite;
+animation:rain .9s linear infinite
 }
 
-.r1{left:38px;top:63px}
-.r2{left:63px;top:72px;animation-delay:.2s}
-.r3{left:88px;top:61px;animation-delay:.35s}
-.r4{left:113px;top:70px;animation-delay:.1s}
-.r5{left:138px;top:60px;animation-delay:.45s}
+.d1{left:25px;top:60px}
+.d2{left:50px;top:67px;animation-delay:.2s}
+.d3{left:75px;top:58px;animation-delay:.35s}
+.d4{left:100px;top:66px;animation-delay:.1s}
+.d5{left:125px;top:58px;animation-delay:.45s}
 
 @keyframes rain{
-from{transform:translateY(-10px) rotate(18deg);opacity:0}
+from{
+transform:translateY(-7px) rotate(18deg);
+opacity:0
+}
 25%{opacity:1}
-to{transform:translateY(25px) rotate(18deg);opacity:0}
+to{
+transform:translateY(25px) rotate(18deg);
+opacity:0
+}
 }
 
-.lightning{
+.bolt{
 display:none;
 position:absolute;
-right:55px;
-top:52px;
-font-size:36px;
-animation:flash .9s infinite;
+right:50px;
+top:45px;
+font-size:30px;
+animation:flash .9s infinite
 }
 
 @keyframes flash{
 0%,70%,100%{opacity:.15}
 75%{opacity:1}
-80%{opacity:.1}
-85%{opacity:1}
+82%{opacity:.1}
+87%{opacity:1}
 }
 
-.eventRow{
+.grid4{
 display:grid;
 grid-template-columns:repeat(4,1fr);
-gap:9px;
-margin-bottom:16px;
+gap:8px;
+margin-bottom:12px
 }
 
-.event{
-background:#0b1b2b;
-border:1px solid #1f3a52;
-border-radius:16px;
-padding:13px;
-min-width:0;
+.mini,.stat,.alert,.model{
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:15px;
+padding:12px
 }
 
-.event b{
+.mini small,.stat small,.model small{
 display:block;
-font-size:11px;
-color:#7893aa;
-margin-bottom:5px;
+color:var(--muted);
+font-size:9px;
+font-weight:800;
+margin-bottom:5px
 }
 
-.event strong{
-font-size:18px;
+.mini strong,.stat strong{
+font-size:17px
 }
 
-.sectionTitle{
+.section{
 font-size:18px;
 font-weight:900;
-margin:23px 2px 10px;
+margin:20px 2px 9px
 }
 
-.radarCard{
-background:#081725;
-border:1px solid #203d55;
-border-radius:22px;
+.radar{
+border:1px solid var(--line);
+border-radius:20px;
 overflow:hidden;
+background:#07121f
 }
 
-#map{
-height:470px;
-width:100%;
-background:#07131f;
+.map{
+height:430px
 }
 
-.radarControls{
+.controls{
 display:flex;
-gap:8px;
-padding:11px;
+gap:7px;
 overflow-x:auto;
-background:#0b1c2c;
+padding:10px;
+background:#0a1b2b
 }
 
-button{
-border:1px solid #2c516d;
-background:#112a40;
-color:#f1f7fb;
-border-radius:10px;
-padding:11px 14px;
+.controls button{
+border:1px solid #2c506c;
+background:#112b42;
+color:#fff;
+border-radius:9px;
+padding:10px 12px;
 font-weight:800;
-font-size:12px;
-white-space:nowrap;
-}
-
-button:active{
-transform:scale(.98);
-}
-
-.radarInfo{
-padding:11px 13px;
 font-size:11px;
-color:#829aaf;
+white-space:nowrap
+}
+
+.rinfo{
 display:flex;
 justify-content:space-between;
 gap:10px;
+padding:9px 11px;
+color:var(--muted);
+font-size:10px
 }
 
 .stats{
 display:grid;
 grid-template-columns:repeat(4,1fr);
-gap:9px;
-}
-
-.stat{
-background:#0b1b2b;
-border:1px solid #1e394f;
-border-radius:16px;
-padding:14px;
-}
-
-.stat small{
-display:block;
-font-size:10px;
-color:#7690a7;
-margin-bottom:6px;
-}
-
-.stat strong{
-font-size:21px;
+gap:8px
 }
 
 .hours{
 display:flex;
-gap:8px;
-overflow-x:auto;
-padding-bottom:4px;
+gap:7px;
+overflow-x:auto
 }
 
 .hour{
-min-width:100px;
-background:#0b1b2b;
-border:1px solid #1e394f;
-border-radius:15px;
-padding:11px;
+min-width:88px;
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:13px;
+padding:10px
 }
 
 .hour time{
-display:block;
-font-size:11px;
-color:#7891a8;
+font-size:10px;
+color:var(--muted)
 }
 
-.hour .icon{
-font-size:22px;
-margin:7px 0;
+.hour .ico{
+font-size:20px;
+margin:5px 0
 }
 
-.hour strong{
-font-size:18px;
+.hour b{
+font-size:17px
 }
 
 .hour .prob{
-margin-top:5px;
-font-size:11px;
-color:#62c6ff;
-font-weight:800;
+font-size:10px;
+color:var(--blue);
+font-weight:900;
+margin-top:4px
 }
 
 .hour .mm{
-margin-top:4px;
-font-size:10px;
-color:#91a6b9;
+font-size:9px;
+color:#9aafbf;
+margin-top:3px
 }
 
 .alerts{
 display:grid;
-gap:9px;
+gap:8px
 }
 
 .alert{
 display:flex;
 align-items:center;
-gap:12px;
-background:#0b1b2b;
-border:1px solid #1e394f;
-border-radius:16px;
-padding:13px;
+gap:10px
 }
 
-.alertIcon{
-font-size:26px;
-width:38px;
-text-align:center;
+.aicon{
+font-size:25px;
+width:35px;
+text-align:center
 }
 
-.alertText{
-flex:1;
-min-width:0;
+.atext{
+flex:1
 }
 
-.alertText b{
+.atext b{
+font-size:12px;
+display:block
+}
+
+.atext span{
+font-size:9px;
+color:var(--muted);
 display:block;
-font-size:13px;
-}
-
-.alertText span{
-display:block;
-font-size:10px;
-color:#8097ab;
 margin-top:3px;
+line-height:1.35
 }
 
-.alertValue{
-font-size:13px;
+.aval{
+font-size:11px;
 font-weight:900;
-text-align:right;
+text-align:right
 }
 
 .models{
 display:grid;
 grid-template-columns:repeat(3,1fr);
-gap:9px;
-}
-
-.model{
-background:#0b1b2b;
-border:1px solid #1e394f;
-border-radius:16px;
-padding:14px;
-}
-
-.model small{
-color:#7891a8;
-font-size:10px;
-font-weight:800;
+gap:8px
 }
 
 .model strong{
-display:block;
-font-size:23px;
-margin-top:5px;
+font-size:21px
 }
 
 .bar{
-height:6px;
-margin-top:10px;
-background:#172c3e;
+height:5px;
+background:#173047;
 border-radius:5px;
-overflow:hidden;
+margin-top:8px;
+overflow:hidden
 }
 
 .bar i{
 display:block;
 height:100%;
-background:#54bfff;
-width:0%;
-transition:width .5s;
+width:0;
+background:var(--blue)
 }
 
-.footer{
-margin:28px 0 70px;
-padding-top:15px;
-border-top:1px solid #183044;
-font-size:10px;
-color:#61788d;
-line-height:1.6;
-}
-
-.signature{
-position:fixed;
-right:13px;
-bottom:12px;
-z-index:5000;
-font-size:12px;
-font-weight:700;
-color:#91a5b8;
-background:rgba(6,17,29,.86);
-border:1px solid #20384d;
-border-radius:9px;
-padding:7px 10px;
-backdrop-filter:blur(8px);
+.update{
+margin-top:12px;
+padding:10px 12px;
+border:1px solid var(--line);
+background:var(--panel);
+border-radius:12px;
+color:var(--muted);
+font-size:10px
 }
 
 .error{
 display:none;
-margin-top:10px;
-padding:11px;
-border-radius:11px;
-background:#35151b;
-border:1px solid #6b2b34;
-color:#ff9ba4;
-font-size:11px;
-line-height:1.5;
+margin-top:8px;
+padding:10px;
+border-radius:10px;
+background:#35161d;
+border:1px solid #6b3039;
+color:#ffadb4;
+font-size:10px;
+white-space:pre-wrap
 }
 
-@media(max-width:700px){
-.app{padding:12px}
-
-.top{
-align-items:flex-start;
-}
-
-.brand h1{
-font-size:24px;
-}
-
-.live{
+.foot{
+margin:20px 0 65px;
+color:#627b91;
 font-size:9px;
-padding:7px 9px;
+line-height:1.55
 }
 
-.hero{
-padding:19px;
+.sig{
+position:fixed;
+right:12px;
+bottom:10px;
+background:rgba(7,18,31,.88);
+border:1px solid #203a51;
+color:#91a5b8;
+border-radius:8px;
+padding:6px 9px;
+font-size:11px;
+font-weight:700;
+z-index:4000
 }
 
-.hero h2{
-font-size:24px;
-}
+@media(max-width:720px){
 
-.eta strong{
-font-size:54px;
-}
+.app{padding:11px}
 
-.heroText{
-font-size:17px;
-}
+.brand h1{font-size:23px}
 
-.weatherEffects{
-right:5px;
-opacity:.35;
-}
+.live{font-size:9px}
 
-.eventRow{
-grid-template-columns:repeat(2,1fr);
+.grid4{
+grid-template-columns:repeat(2,1fr)
 }
 
 .stats{
-grid-template-columns:repeat(2,1fr);
+grid-template-columns:repeat(2,1fr)
 }
 
 .models{
-grid-template-columns:1fr;
+grid-template-columns:1fr
 }
 
-#map{
-height:390px;
+.map{
+height:390px
 }
+
+.hero{
+padding:17px
+}
+
+.hero h2{
+font-size:22px
+}
+
+.eta strong{
+font-size:52px
+}
+
+.effect{
+opacity:.4
+}
+
 }
 </style>
 </head>
@@ -546,119 +490,162 @@ height:390px;
 <header class="top">
 
 <div class="brand">
+
 <small>YENİYALI</small>
+
 <h1>Canlı Meteoroloji</h1>
-<p>Körfez / Kocaeli • 40.7671° N • 29.7795° E</p>
+
+<p>
+Körfez / Kocaeli · 40.767142, 29.779538
+</p>
+
 </div>
 
-<div id="live" class="live">● BAĞLANIYOR</div>
+<div id="live" class="live">
+● BAĞLANIYOR
+</div>
 
 </header>
 
 <section class="hero">
 
-<div class="heroLabel">ÖNÜMÜZDEKİ HAVA OLAYI</div>
+<div class="heroLabel">
+ÖNÜMÜZDEKİ EN ÖNEMLİ HAVA OLAYI
+</div>
 
-<h2 id="heroTitle">Veriler analiz ediliyor</h2>
+<h2 id="eventTitle">
+Veriler analiz ediliyor
+</h2>
 
 <div class="eta">
+
 <strong id="eta">--</strong>
-<span id="etaUnit">DAKİKA</span>
+
+<span id="etaUnit"></span>
+
 </div>
 
-<div id="heroText" class="heroText">
-Meteorolojik veriler bekleniyor
+<div id="eventText" class="heroText">
+Meteorolojik veriler bekleniyor.
 </div>
 
-<div id="heroMeta" class="heroMeta">
-Radar ve model verileri analiz ediliyor.
+<div id="eventMeta" class="heroMeta">
+Tahmin ve radar verileri analiz ediliyor.
 </div>
 
-<div class="weatherEffects" id="effects">
+<div class="effect">
+
 <div class="cloud"></div>
-<div class="rainDrop r1"></div>
-<div class="rainDrop r2"></div>
-<div class="rainDrop r3"></div>
-<div class="rainDrop r4"></div>
-<div class="rainDrop r5"></div>
-<div class="lightning" id="lightning">⚡</div>
+
+<i class="drop d1"></i>
+<i class="drop d2"></i>
+<i class="drop d3"></i>
+<i class="drop d4"></i>
+<i class="drop d5"></i>
+
+<div id="bolt" class="bolt">
+⚡
+</div>
+
 </div>
 
 </section>
 
-<div class="eventRow">
+<div class="grid4">
 
-<div class="event">
-<b>🌧️ YAĞIŞ</b>
-<strong id="rainNow">-- mm</strong>
+<div class="mini">
+<small>🌧️ YAĞIŞ</small>
+<strong id="rainNow">--</strong>
 </div>
 
-<div class="event">
-<b>❄️ KAR</b>
-<strong id="snowNow">-- cm</strong>
+<div class="mini">
+<small>❄️ KAR</small>
+<strong id="snowNow">--</strong>
 </div>
 
-<div class="event">
-<b>⚡ YILDIRIM RİSKİ</b>
-<strong id="lpi">--</strong>
+<div class="mini">
+<small>⚡ YILDIRIM RİSKİ</small>
+<strong id="lightning">--</strong>
 </div>
 
-<div class="event">
-<b>🌬️ HAMLE</b>
-<strong id="gust">-- km/sa</strong>
-</div>
-
-</div>
-
-<div class="sectionTitle">🗺️ Canlı Radar</div>
-
-<div class="radarCard">
-
-<div id="map"></div>
-
-<div class="radarControls">
-
-<button id="back">◀ 10 dk</button>
-<button id="play">▶ OYNAT</button>
-<button id="forward">10 dk ▶</button>
-<button id="latest">SON RADAR</button>
-
-</div>
-
-<div class="radarInfo">
-<span id="radarFrame">Radar hazırlanıyor...</span>
-<span id="radarSource">Weather data by RainViewer</span>
+<div class="mini">
+<small>🌬️ HAMLE</small>
+<strong id="gust">--</strong>
 </div>
 
 </div>
 
-<div class="sectionTitle">🌡️ Şu An</div>
+<div class="section">
+🗺️ Gerçek Radar
+</div>
+
+<div class="radar">
+
+<div id="map" class="map"></div>
+
+<div class="controls">
+
+<button id="back">
+◀ 10 dk
+</button>
+
+<button id="play">
+▶ OYNAT
+</button>
+
+<button id="forward">
+10 dk ▶
+</button>
+
+<button id="latest">
+SON RADAR
+</button>
+
+</div>
+
+<div class="rinfo">
+
+<span id="radarFrame">
+Radar hazırlanıyor...
+</span>
+
+<span>
+Weather data by RainViewer
+</span>
+
+</div>
+
+</div>
+
+<div class="section">
+🌡️ Şu An
+</div>
 
 <div class="stats">
 
 <div class="stat">
 <small>SICAKLIK</small>
-<strong id="temp">-- °C</strong>
+<strong id="temp">--</strong>
 </div>
 
 <div class="stat">
 <small>HİSSEDİLEN</small>
-<strong id="apparent">-- °C</strong>
+<strong id="apparent">--</strong>
 </div>
 
 <div class="stat">
 <small>NEM</small>
-<strong id="humidity">-- %</strong>
+<strong id="humidity">--</strong>
 </div>
 
 <div class="stat">
 <small>BASINÇ</small>
-<strong id="pressure">-- hPa</strong>
+<strong id="pressure">--</strong>
 </div>
 
 <div class="stat">
 <small>RÜZGÂR</small>
-<strong id="wind">-- km/sa</strong>
+<strong id="wind">--</strong>
 </div>
 
 <div class="stat">
@@ -668,62 +655,94 @@ Radar ve model verileri analiz ediliyor.
 
 <div class="stat">
 <small>BULUT</small>
-<strong id="cloudCover">-- %</strong>
+<strong id="cloud">--</strong>
 </div>
 
 <div class="stat">
 <small>GÖRÜŞ</small>
-<strong id="visibility">-- km</strong>
+<strong id="visibility">--</strong>
+</div>
+
+<div class="stat">
+<small>DONMA SEVİYESİ</small>
+<strong id="freezing">--</strong>
+</div>
+
+<div class="stat">
+<small>CAPE</small>
+<strong id="cape">--</strong>
 </div>
 
 </div>
 
-<div class="sectionTitle">🕐 Saatlik Kısa Tahmin</div>
+<div class="section">
+🕐 Saatlik kısa tahmin
+</div>
 
 <div id="hours" class="hours"></div>
 
-<div class="sectionTitle">⚠️ Hava Olayları</div>
+<div class="section">
+⚠️ Hava olayları
+</div>
 
 <div id="alerts" class="alerts"></div>
 
-<div class="sectionTitle">🧠 Model Karşılaştırması</div>
+<div class="section">
+🧠 Model karşılaştırması · ilk 6 saat
+</div>
 
 <div class="models">
 
 <div class="model">
 <small>ECMWF IFS</small>
 <strong id="ecmwf">--</strong>
-<div class="bar"><i id="ecmwfBar"></i></div>
+<div class="bar">
+<i id="ecmwfBar"></i>
+</div>
 </div>
 
 <div class="model">
 <small>NOAA GFS</small>
 <strong id="gfs">--</strong>
-<div class="bar"><i id="gfsBar"></i></div>
+<div class="bar">
+<i id="gfsBar"></i>
+</div>
 </div>
 
 <div class="model">
 <small>DWD ICON</small>
 <strong id="icon">--</strong>
-<div class="bar"><i id="iconBar"></i></div>
+<div class="bar">
+<i id="iconBar"></i>
+</div>
 </div>
 
 </div>
 
-<div class="error" id="error"></div>
+<div id="update" class="update">
+Son güncelleme: --
+</div>
 
-<div class="footer">
-<b>Kaynaklar</b><br>
-Open-Meteo • ECMWF IFS • NOAA GFS • DWD ICON • RainViewer<br>
-<br>
-Radar görüntüsü RainViewer'ın gerçek radar karelerinden oluşturulur.
-Radar ETA'sı yalnızca yeterli radar hareketi hesaplanabildiğinde gösterilir.
-Model tabanlı tahmin ile radar gözlemi birbirinden ayrı tutulur.
+<div id="error" class="error"></div>
+
+<div class="foot">
+
+<b>Veri kaynakları:</b>
+Open-Meteo / ECMWF / NOAA GFS / DWD ICON ve RainViewer.
+
+Radar animasyonu gerçek geçmiş radar karelerini oynatır.
+
+RainViewer ücretsiz Weather Maps API'si geçmiş 2 saati 10 dakikalık karelerle sağlar; geleceğe dönük radar nowcast gösterilmez.
+
+Model tabanlı olay zamanı radar gözleminden ayrı tutulur.
+
 </div>
 
 </div>
 
-<div class="signature">Harun Gürses</div>
+<div class="sig">
+Harun Gürses
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -732,26 +751,17 @@ Model tabanlı tahmin ile radar gözlemi birbirinden ayrı tutulur.
 const LAT=40.767142;
 const LON=29.779538;
 
-const OWM="https://api.open-meteo.com/v1/forecast";
+const $=id=>document.getElementById(id);
 
-const baseParams=
-"latitude="+LAT+
-"&longitude="+LON+
-"&timezone=Europe%2FIstanbul"+
-"&forecast_days=2"+
-"&wind_speed_unit=kmh"+
-"&precipitation_unit=mm"+
-"&temperature_unit=celsius";
-
-let radarFrames=[];
-let radarIndex=0;
-let radarTimer=null;
-let radarHost="";
-let radarLayer=null;
+let frames=[];
+let idx=0;
+let layer=null;
+let timer=null;
+let host="";
 
 const map=L.map("map",{
-zoomControl:true,
-maxZoom:7
+maxZoom:7,
+zoomControl:true
 }).setView([LAT,LON],7);
 
 L.tileLayer(
@@ -762,108 +772,171 @@ attribution:"© OpenStreetMap"
 }
 ).addTo(map);
 
-const target=L.marker([LAT,LON])
+L.marker([LAT,LON])
 .addTo(map)
-.bindPopup("<b>YENİYALI</b><br>Körfez / Kocaeli");
+.bindPopup(
+"<b>YENİYALI</b><br>Körfez / Kocaeli"
+)
+.openPopup();
 
-target.openPopup();
+function getJSON(u){
 
-function $(id){
-return document.getElementById(id);
+return fetch(
+u,
+{
+cache:"no-store"
 }
-
-function weatherIcon(code){
-
-if(code===0)return"☀️";
-if(code<=2)return"⛅";
-if(code===3)return"☁️";
-if(code===45||code===48)return"🌫️";
-if(code>=51&&code<=67)return"🌧️";
-if(code>=71&&code<=77)return"❄️";
-if(code>=80&&code<=82)return"🌧️";
-if(code>=95)return"⛈️";
-
-return"🌡️";
-}
-
-function weatherText(code){
-
-if(code===0)return"Açık";
-if(code===1)return"Az bulutlu";
-if(code===2)return"Parçalı bulutlu";
-if(code===3)return"Kapalı";
-if(code===45||code===48)return"Sis";
-if(code>=51&&code<=55)return"Çisenti";
-if(code>=61&&code<=65)return"Yağmur";
-if(code>=66&&code<=67)return"Donan yağmur";
-if(code>=71&&code<=75)return"Kar";
-if(code===77)return"Kar taneleri";
-if(code>=80&&code<=82)return"Sağanak";
-if(code>=95)return"Gök gürültülü";
-
-return"Belirsiz";
-}
-
-function windDirection(deg){
-
-const dirs=[
-"K","KD","D","GD",
-"G","GB","B","KB"
-];
-
-return dirs[
-Math.round(deg/45)%8
-];
-
-}
-
-function showError(e){
-
-$("error").style.display="block";
-$("error").textContent=
-"Bağlantı/servis uyarısı: "+e.message;
-
-}
-
-async function json(url){
-
-const r=await fetch(url,{cache:"no-store"});
+)
+.then(r=>{
 
 if(!r.ok)
-throw new Error("HTTP "+r.status);
+throw Error("HTTP "+r.status);
 
-return await r.json();
+return r.json();
+
+});
 
 }
 
-/* =========================
-   ANA HAVA VERİSİ
-========================= */
+function icon(c){
 
-async function loadWeather(){
+if(c===0)return"☀️";
+if(c<=2)return"⛅";
+if(c===3)return"☁️";
+if(c===45||c===48)return"🌫️";
+if(c>=51&&c<=67)return"🌧️";
+if(c>=71&&c<=77)return"❄️";
+if(c>=80&&c<=82)return"🌧️";
+if(c>=95)return"⛈️";
 
-const hourly=
-"temperature_2m,relative_humidity_2m,apparent_temperature,"+
-"precipitation_probability,precipitation,rain,showers,snowfall,"+
-"weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,"+
-"cloud_cover_high,visibility,wind_speed_10m,wind_direction_10m,"+
-"wind_gusts_10m,freezing_level_height,cape,uv_index";
+return"🌡️";
 
-const url=
-OWM+"?"+baseParams+
-"&current=temperature_2m,relative_humidity_2m,"+
-"apparent_temperature,precipitation,rain,showers,snowfall,"+
-"weather_code,cloud_cover,pressure_msl,wind_speed_10m,"+
-"wind_direction_10m,wind_gusts_10m"+
-"&hourly="+hourly+
-"&forecast_minutely_15=96"+
-"&minutely_15=temperature_2m,relative_humidity_2m,"+
-"precipitation,rain,snowfall,weather_code,wind_speed_10m,"+
-"wind_direction_10m,wind_gusts_10m,visibility,cape";
+}
 
-const d=await json(url);
+function text(c){
+
+if(c===0)return"Açık";
+if(c===1)return"Az bulutlu";
+if(c===2)return"Parçalı bulutlu";
+if(c===3)return"Kapalı";
+if(c===45||c===48)return"Sis";
+if(c>=51&&c<=55)return"Çisenti";
+if(c>=61&&c<=65)return"Yağmur";
+if(c>=66&&c<=67)return"Donan yağmur";
+if(c>=71&&c<=75)return"Kar";
+if(c===77)return"Kar taneleri";
+if(c>=80&&c<=82)return"Sağanak";
+if(c>=95)return"Gök gürültülü";
+
+return"Belirsiz";
+
+}
+
+function dir(d){
+
+return[
+"K",
+"KD",
+"D",
+"GD",
+"G",
+"GB",
+"B",
+"KB"
+][Math.round(d/45)%8];
+
+}
+
+function fmt(t){
+
+return new Date(t)
+.toLocaleTimeString(
+"tr-TR",
+{
+hour:"2-digit",
+minute:"2-digit"
+}
+);
+
+}
+
+function setError(e){
+
+$("error").style.display="block";
+
+$("error").textContent=
+"Teknik bilgi: "+e.message;
+
+}
+
+async function weather(){
+
+const u=
+"https://api.open-meteo.com/v1/forecast?"+
+"latitude="+LAT+
+"&longitude="+LON+
+"&timezone=Europe%2FIstanbul"+
+"&forecast_days=2"+
+"&wind_speed_unit=kmh"+
+"&precipitation_unit=mm"+
+"&current="+
+"temperature_2m,"+
+"relative_humidity_2m,"+
+"apparent_temperature,"+
+"precipitation,"+
+"rain,"+
+"snowfall,"+
+"weather_code,"+
+"cloud_cover,"+
+"pressure_msl,"+
+"wind_speed_10m,"+
+"wind_direction_10m,"+
+"wind_gusts_10m"+
+"&hourly="+
+"temperature_2m,"+
+"relative_humidity_2m,"+
+"apparent_temperature,"+
+"precipitation_probability,"+
+"precipitation,"+
+"rain,"+
+"showers,"+
+"snowfall,"+
+"snow_depth,"+
+"weather_code,"+
+"cloud_cover,"+
+"cloud_cover_low,"+
+"cloud_cover_mid,"+
+"cloud_cover_high,"+
+"visibility,"+
+"wind_speed_10m,"+
+"wind_direction_10m,"+
+"wind_gusts_10m,"+
+"freezing_level_height,"+
+"cape,"+
+"lightning_potential_index"+
+"&forecast_hours=48"+
+"&minutely_15="+
+"temperature_2m,"+
+"relative_humidity_2m,"+
+"apparent_temperature,"+
+"precipitation,"+
+"rain,"+
+"snowfall,"+
+"weather_code,"+
+"wind_speed_10m,"+
+"wind_direction_10m,"+
+"wind_gusts_10m,"+
+"visibility,"+
+"cape,"+
+"lightning_potential_index,"+
+"freezing_level_height"+
+"&forecast_minutely_15=96";
+
+const d=await getJSON(u);
 
 const c=d.current;
+const h=d.hourly;
+const m=d.minutely_15;
 
 $("temp").textContent=
 Math.round(c.temperature_2m)+" °C";
@@ -881,481 +954,734 @@ $("wind").textContent=
 Math.round(c.wind_speed_10m)+" km/sa";
 
 $("direction").textContent=
-windDirection(c.wind_direction_10m);
+dir(c.wind_direction_10m);
 
 $("gust").textContent=
 Math.round(c.wind_gusts_10m)+" km/sa";
 
-$("cloudCover").textContent=
+$("cloud").textContent=
 Math.round(c.cloud_cover)+" %";
 
 $("rainNow").textContent=
-Number(c.precipitation||0).toFixed(1)+" mm";
+Number(c.precipitation||0)
+.toFixed(1)+" mm";
 
 $("snowNow").textContent=
-Number(c.snowfall||0).toFixed(1)+" cm";
+Number(c.snowfall||0)
+.toFixed(1)+" cm";
 
 $("visibility").textContent=
-c.visibility?
-(c.visibility/1000).toFixed(1)+" km":
-"-- km";
+c.visibility
+?
+((c.visibility/1000).toFixed(1)+" km")
+:
+"--";
 
-const h=d.hourly;
+$("freezing").textContent=
+h.freezing_level_height?.[0]
+?
+Math.round(
+h.freezing_level_height[0]
+)+" m"
+:
+"--";
 
-let html="";
+$("cape").textContent=
+h.cape?.[0]
+?
+Math.round(h.cape[0])+" J/kg"
+:
+"0";
+
+let hs="";
 
 for(let i=0;i<12;i++){
 
-const t=new Date(h.time[i]);
+hs+=`
 
-html+=`
 <div class="hour">
-<time>${t.toLocaleTimeString("tr-TR",{hour:"2-digit"})}</time>
-<div class="icon">${weatherIcon(h.weather_code[i])}</div>
-<strong>${Math.round(h.temperature_2m[i])}°</strong>
-<div class="prob">☔ ${Math.round(h.precipitation_probability[i]||0)}%</div>
-<div class="mm">${Number(h.precipitation[i]||0).toFixed(1)} mm</div>
+
+<time>
+${fmt(h.time[i])}
+</time>
+
+<div class="ico">
+${icon(h.weather_code[i])}
 </div>
+
+<b>
+${Math.round(h.temperature_2m[i])}°
+</b>
+
+<div class="prob">
+☔ ${Math.round(
+h.precipitation_probability[i]||0
+)}%
+</div>
+
+<div class="mm">
+${Number(
+h.precipitation[i]||0
+).toFixed(1)} mm
+</div>
+
+</div>
+
 `;
 
 }
 
-$("hours").innerHTML=html;
+$("hours").innerHTML=hs;
 
-updateEventEngine(d);
+events(d,m);
 
 return d;
 
 }
 
-/* =========================
-   HAVA OLAYI MOTORU
-========================= */
-
-function updateEventEngine(d){
+function events(d,m){
 
 const h=d.hourly;
 
-let best=null;
+let candidates=[];
 
-for(let i=0;i<Math.min(12,h.time.length);i++){
+for(
+let i=0;
+i<Math.min(24,h.time.length);
+i++
+){
 
-const rain=Number(h.rain[i]||0);
-const snow=Number(h.snowfall[i]||0);
-const shower=Number(h.showers[i]||0);
-const prob=Number(h.precipitation_probability[i]||0);
-const code=Number(h.weather_code[i]);
-const gust=Number(h.wind_gusts_10m[i]||0);
-const cape=Number(h.cape[i]||0);
+let p=+h.precipitation[i]||0;
+let r=+h.rain[i]||0;
+let s=+h.snowfall[i]||0;
+let pr=+h.precipitation_probability[i]||0;
+let g=+h.wind_gusts_10m[i]||0;
+let code=+h.weather_code[i];
+let cape=+h.cape[i]||0;
 
-let event=null;
+let e=null;
 
-if(snow>=0.1){
-event={
+if(
+s>=0.1 ||
+(code>=71&&code<=77)
+){
+
+e={
 icon:"❄️",
-title:"KAR YAKLAŞIYOR",
-text:"Yeniyalı'da kar ihtimali var",
-score:snow*20+prob,
+title:"KAR BEKLENİYOR",
+desc:"Kar ihtimali var",
+score:pr+Math.min(100,s*30),
 type:"snow"
 };
+
 }
 
-else if(code>=95 || cape>=700){
-event={
+else if(
+code>=95 ||
+cape>=800
+){
+
+e={
 icon:"⛈️",
-title:"GÖK GÜRÜLTÜLÜ HAVA",
-text:"Konvektif aktivite / gök gürültüsü riski",
-score:prob+cape/20,
+title:"GÖK GÜRÜLTÜLÜ YAĞIŞ",
+desc:"Konvektif aktivite ve gök gürültüsü riski",
+score:pr+Math.min(100,cape/15),
 type:"storm"
 };
+
 }
 
-else if(shower>=0.1 || code>=80){
-event={
+else if(
+code>=80 ||
+(+h.showers[i]||0)>=0.1
+){
+
+e={
 icon:"🌧️",
-title:"SAĞANAK YAKLAŞIYOR",
-text:"Yeniyalı'ya sağanak ihtimali",
-score:prob+shower*10,
+title:"SAĞANAK BEKLENİYOR",
+desc:"Kısa süreli kuvvetli yağış ihtimali",
+score:pr+20,
 type:"rain"
 };
+
 }
 
-else if(rain>=0.1 || prob>=50){
-event={
+else if(
+r>=0.1 ||
+p>=0.1 ||
+pr>=50
+){
+
+e={
 icon:"🌧️",
-title:"YAĞMUR YAKLAŞIYOR",
-text:"Yeniyalı'ya yağmur ihtimali",
-score:prob+rain*10,
+title:"YAĞMUR BEKLENİYOR",
+desc:"Yağış sinyali mevcut",
+score:pr+Math.min(50,p*10),
 type:"rain"
 };
+
 }
 
-else if(gust>=45){
-event={
+else if(g>=45){
+
+e={
 icon:"🌬️",
 title:"KUVVETLİ RÜZGÂR",
-text:"Kuvvetli rüzgâr hamlesi bekleniyor",
-score:gust,
+desc:"Kuvvetli hamle riski",
+score:g,
 type:"wind"
 };
-}
-
-if(event){
-
-event.time=h.time[i];
-event.index=i;
-
-if(!best || event.score>best.score)
-best=event;
 
 }
 
+if(e){
+
+e.time=h.time[i];
+e.i=i;
+
+candidates.push(e);
+
 }
 
-const lightningValues=
-d.minutely_15&&d.minutely_15.cape?
-d.minutely_15.cape:
-[];
+}
 
-const maxCape=
-Math.max(0,...lightningValues.map(Number));
+let best=
+candidates.sort(
+(a,b)=>b.score-a.score
+)[0];
 
-$("lpi").textContent=
-maxCape>=1000?"YÜKSEK":
-maxCape>=500?"ORTA":
+let lpi=
+m?.lightning_potential_index
+?
+Math.max(
+...m.lightning_potential_index
+.map(Number)
+.filter(Number.isFinite)
+)
+:
+0;
+
+$("lightning").textContent=
+lpi>=70
+?
+"YÜKSEK"
+:
+lpi>=25
+?
+"ORTA"
+:
 "DÜŞÜK";
 
 if(best){
 
-const now=new Date();
-
-const eventTime=new Date(best.time);
+let when=new Date(best.time);
 
 let mins=
-Math.round((eventTime-now)/60000);
+Math.max(
+0,
+Math.round(
+(when-Date.now())/60000
+)
+);
 
-mins=Math.max(0,mins);
-
-$("heroTitle").textContent=
+$("eventTitle").textContent=
 best.icon+" "+best.title;
 
-$("heroText").textContent=
-best.text;
-
-if(mins<=180){
-
-$("eta").textContent=mins;
+$("eta").textContent=
+mins<=180
+?
+mins
+:
+"--";
 
 $("etaUnit").textContent=
-mins===1?"DAKİKA":"DAKİKA";
+mins<=180
+?
+"DAKİKA"
+:
+"";
 
-$("heroMeta").textContent=
-"Model tabanlı başlangıç tahmini • "+
-eventTime.toLocaleTimeString("tr-TR",{
-hour:"2-digit",
-minute:"2-digit"
-});
+$("eventText").textContent=
+best.desc;
 
-}else{
+$("eventMeta").textContent=
+"Tahmini başlangıç: "+
+fmt(best.time)+
+" • Model tabanlı kısa vadeli tahmin";
 
-$("eta").textContent="--";
-
-$("heroUnit").textContent="";
-
-$("heroMeta").textContent=
-"Yakın vadede belirgin olay yok.";
+$("bolt").style.display=
+best.type==="storm"
+?
+"block"
+:
+"none";
 
 }
 
-if(best.type==="storm"){
-$("lightning").style.display="block";
-}else{
-$("lightning").style.display="none";
-}
+else{
 
-}else{
-
-$("heroTitle").textContent=
+$("eventTitle").textContent=
 "🟢 BELİRGİN HAVA OLAYI YOK";
 
-$("heroText").textContent=
-"Yeniyalı'da yakın vadede belirgin yağış olayı görünmüyor.";
-
 $("eta").textContent="--";
+
 $("etaUnit").textContent="";
-$("heroMeta").textContent=
-"Model verileri düzenli olarak güncelleniyor.";
 
-$("lightning").style.display="none";
+$("eventText").textContent=
+"Yakın vadede belirgin bir hava olayı sinyali yok.";
+
+$("eventMeta").textContent=
+"Sonraki güncellemelerde yeniden değerlendirilecek.";
+
+$("bolt").style.display="none";
+
+}
+
+let snowNext=null;
+let rainNext=null;
+
+for(let i=0;i<24;i++){
+
+if(
+!snowNext &&
+(
+(+h.snowfall[i]||0)>=0.1 ||
+(
+h.weather_code[i]>=71 &&
+h.weather_code[i]<=77
+)
+)
+){
+
+snowNext=h.time[i];
+
+}
+
+if(
+!rainNext &&
+(
+(+h.rain[i]||0)>=0.1 ||
+(+h.precipitation_probability[i]||0)>=50
+)
+){
+
+rainNext=h.time[i];
 
 }
 
 }
 
-/* =========================
-   RADAR
-========================= */
+let arr=[];
 
-async function loadRadar(){
+arr.push({
 
-const d=await json(
+ic:"❄️",
+title:"KAR DURUMU",
+desc:
+snowNext
+?
+"Kar bekleniyor • başlangıç "+fmt(snowNext)
+:
+"Önümüzdeki 24 saatte anlamlı kar sinyali yok",
+val:
+snowNext
+?
+"BEKLENİYOR"
+:
+"BEKLENMİYOR"
+
+});
+
+arr.push({
+
+ic:"🌧️",
+title:"YAĞMUR DURUMU",
+desc:
+rainNext
+?
+"İlk yağış sinyali "+fmt(rainNext)
+:
+"Belirgin yağış sinyali yok",
+val:
+rainNext
+?
+"BEKLENİYOR"
+:
+"BEKLENMİYOR"
+
+});
+
+arr.push({
+
+ic:"⚡",
+title:"YILDIRIM RİSKİ",
+desc:
+lpi>=70
+?
+"Atmosferik risk yüksek"
+:
+lpi>=25
+?
+"Orta düzey konvektif risk"
+:
+"Düşük",
+val:
+lpi>=70
+?
+"YÜKSEK"
+:
+lpi>=25
+?
+"ORTA"
+:
+"DÜŞÜK"
+
+});
+
+arr.push({
+
+ic:"🌬️",
+title:"RÜZGÂR",
+desc:
+"Anlık "+
+Math.round(
+d.current.wind_speed_10m
+)+
+" km/sa • hamle "+
+Math.round(
+d.current.wind_gusts_10m
+)+
+" km/sa",
+val:
+dir(
+d.current.wind_direction_10m
+)
+
+});
+
+$("alerts").innerHTML=
+arr.map(a=>`
+
+<div class="alert">
+
+<div class="aicon">
+${a.ic}
+</div>
+
+<div class="atext">
+
+<b>
+${a.title}
+</b>
+
+<span>
+${a.desc}
+</span>
+
+</div>
+
+<div class="aval">
+${a.val}
+</div>
+
+</div>
+
+`).join("");
+
+}
+
+async function radar(){
+
+const d=
+await getJSON(
 "https://api.rainviewer.com/public/weather-maps.json"
 );
 
-if(!d.host)
-throw new Error("RainViewer radar sunucusu alınamadı.");
+host=d.host;
 
-if(!d.radar||!d.radar.past||!d.radar.past.length)
-throw new Error("Radar kareleri bulunamadı.");
+frames=
+d.radar?.past||[];
 
-radarHost=d.host;
-radarFrames=d.radar.past;
-
-radarIndex=radarFrames.length-1;
-
-showRadar(radarIndex);
-
-$("radarFrame").textContent=
-"Son radar: "+
-formatRadarTime(radarFrames[radarIndex].time)+
-" • "+
-radarFrames.length+
-" gerçek kare";
-
-}
-
-function formatRadarTime(unix){
-
-return new Date(unix*1000).toLocaleTimeString(
-"tr-TR",
-{
-hour:"2-digit",
-minute:"2-digit"
-}
+if(!frames.length)
+throw Error(
+"RainViewer radar kareleri bulunamadı."
 );
+
+idx=
+frames.length-1;
+
+showRadar(idx);
 
 }
 
 function showRadar(i){
 
-if(!radarFrames.length)return;
+if(!frames.length)
+return;
 
-i=Math.max(0,Math.min(i,radarFrames.length-1));
+idx=
+Math.max(
+0,
+Math.min(
+i,
+frames.length-1
+)
+);
 
-radarIndex=i;
+if(layer)
+map.removeLayer(layer);
 
-const f=radarFrames[i];
+let f=frames[idx];
 
-if(radarLayer)
-map.removeLayer(radarLayer);
-
-/*
- RainViewer resmi tile formatı:
- host + path + /512/{z}/{x}/{y}/2/1_1.png
-
- 2 = Universal Blue
- 1_1 = smooth + snow colors
-*/
-
-const tile=
-radarHost+
+layer=
+L.tileLayer(
+host+
 f.path+
-"/512/{z}/{x}/{y}/2/1_1.png";
-
-radarLayer=L.tileLayer(tile,{
-minZoom:0,
-maxZoom:7,
+"/512/{z}/{x}/{y}/2/1_1.png",
+{
 tileSize:512,
-opacity:.72,
+maxZoom:7,
+opacity:.78,
 zIndex:500,
-attribution:"Weather data by RainViewer"
-});
-
-radarLayer.addTo(map);
+attribution:
+"Weather data by RainViewer"
+}
+)
+.addTo(map);
 
 $("radarFrame").textContent=
-"Radar: "+
-formatRadarTime(f.time)+
-" • Kare "+
-(i+1)+"/"+
-radarFrames.length;
+"Radar karesi: "+
+fmt(f.time*1000)+
+" • "+
+(idx+1)+
+"/"+
+frames.length;
 
 }
 
-function stopAnimation(){
+function stop(){
 
-if(radarTimer){
-clearInterval(radarTimer);
-radarTimer=null;
+if(timer){
+
+clearInterval(timer);
+
+timer=null;
+
 }
 
-$("play").textContent="▶ OYNAT";
+$("play").textContent=
+"▶ OYNAT";
 
 }
 
 $("back").onclick=()=>{
 
-stopAnimation();
+stop();
 
-showRadar(radarIndex-1);
+showRadar(idx-1);
 
 };
 
 $("forward").onclick=()=>{
 
-stopAnimation();
+stop();
 
-showRadar(radarIndex+1);
+showRadar(idx+1);
 
 };
 
 $("latest").onclick=()=>{
 
-stopAnimation();
+stop();
 
-showRadar(radarFrames.length-1);
+showRadar(
+frames.length-1
+);
 
 };
 
 $("play").onclick=()=>{
 
-if(radarTimer){
+if(timer){
 
-stopAnimation();
+stop();
+
 return;
 
 }
 
-if(radarFrames.length<2)return;
+if(frames.length<2)
+return;
 
-$("play").textContent="⏸ DURDUR";
+$("play").textContent=
+"⏸ DURDUR";
 
 let i=0;
 
-radarTimer=setInterval(()=>{
+timer=
+setInterval(
+()=>{
 
-showRadar(i);
+showRadar(i++);
 
-i++;
-
-if(i>=radarFrames.length){
-
+if(i>=frames.length)
 i=0;
 
-}
-
-},850);
+},
+900
+);
 
 };
 
-/* =========================
-   MODEL KARŞILAŞTIRMA
-========================= */
+async function model(
+url,
+id,
+bar
+){
 
-async function loadModel(endpoint){
+try{
 
-const url=
-endpoint+
-"?"+baseParams+
-"&forecast_days=1"+
-"&hourly=precipitation,rain,snowfall,wind_gusts_10m"+
-"&forecast_hours=6";
+let d=
+await getJSON(
+url+
+"?latitude="+LAT+
+"&longitude="+LON+
+"&timezone=Europe%2FIstanbul"+
+"&forecast_hours=6"+
+"&hourly=precipitation,snowfall,wind_gusts_10m"
+);
 
-return await json(url);
+let p=
+d.hourly.precipitation||[];
+
+let s=
+d.hourly.snowfall||[];
+
+let sum=
+p
+.slice(0,6)
+.reduce(
+(a,b)=>a+(+b||0),
+0
+);
+
+let ss=
+s
+.slice(0,6)
+.reduce(
+(a,b)=>a+(+b||0),
+0
+);
+
+$(id).textContent=
+sum.toFixed(1)+
+" mm"+
+(
+ss>0
+?
+" • "+ss.toFixed(1)+" cm kar"
+:
+""
+);
+
+$(bar).style.width=
+Math.min(
+100,
+sum*12
+)+"%";
 
 }
 
-async function loadModels(){
+catch(e){
 
-const results=
-await Promise.allSettled([
+$(id).textContent=
+"Veri yok";
 
-loadModel(
-"https://api.open-meteo.com/v1/ecmwf"
+}
+
+}
+
+async function models(){
+
+await Promise.all([
+
+model(
+"https://api.open-meteo.com/v1/ecmwf",
+"ecmwf",
+"ecmwfBar"
 ),
 
-loadModel(
-"https://api.open-meteo.com/v1/gfs"
+model(
+"https://api.open-meteo.com/v1/gfs",
+"gfs",
+"gfsBar"
 ),
 
-loadModel(
-"https://api.open-meteo.com/v1/dwd-icon"
+model(
+"https://api.open-meteo.com/v1/dwd-icon",
+"icon",
+"iconBar"
 )
 
 ]);
 
-const ids=["ecmwf","gfs","icon"];
-
-results.forEach((r,i)=>{
-
-if(r.status!=="fulfilled"){
-$(ids[i]).textContent="Veri yok";
-return;
 }
 
-const p=r.value.hourly.precipitation||[];
+async function update(){
 
-let total=0;
+$("live").textContent=
+"● GÜNCELLENİYOR";
 
-for(let j=0;j<Math.min(6,p.length);j++)
-total+=Number(p[j]||0);
-
-$(ids[i]).textContent=
-total.toFixed(1)+" mm";
-
-$(ids[i]+"Bar").style.width=
-Math.min(100,total*12)+"%";
-
-});
-
-}
-
-/* =========================
-   BAŞLAT
-========================= */
-
-async function updateAll(){
-
-$("live").textContent="● GÜNCELLENİYOR";
-$("live").style.color="#ffd166";
+$("live").style.color=
+"#ffd16a";
 
 try{
 
 $("error").style.display="none";
 
 await Promise.all([
-
-loadWeather(),
-loadRadar(),
-loadModels()
-
+weather(),
+radar(),
+models()
 ]);
 
-$("live").textContent="● CANLI";
-$("live").style.color="#72e6a6";
+let now=new Date();
+
+$("update").textContent=
+"Son güncelleme: "+
+now.toLocaleString("tr-TR")+
+" • Otomatik yenileme: 5 dk";
+
+$("live").textContent=
+"● CANLI";
+
+$("live").style.color=
+"var(--green)";
 
 }
+
 catch(e){
 
 console.error(e);
 
-$("live").textContent="● KISMI VERİ";
-$("live").style.color="#ffd166";
+$("live").textContent=
+"● KISMI VERİ";
 
-showError(e);
+$("live").style.color=
+"#ffd16a";
+
+setError(e);
 
 }
 
 }
 
-updateAll();
+update();
 
-/*
- Ana hava + radar + modelleri
- 5 dakikada bir yenile.
-*/
-
-setInterval(updateAll,5*60*1000);
+setInterval(
+update,
+300000
+);
 
 </script>
 
