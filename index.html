@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08111f">
+<title>Yeniyalı Canlı Meteoroloji</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #08111f;
+  color: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+header {
+  padding: 20px 16px;
+  background: #0d1b2e;
+  border-bottom: 1px solid #22344d;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.subtitle {
+  margin-top: 5px;
+  color: #9fb0c7;
+  font-size: 14px;
+}
+
+.status {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #15253a;
+  color: #ffd166;
+  font-size: 13px;
+}
+
+.status.ok {
+  color: #6ee7a0;
+}
+
+.status.error {
+  color: #ff7b7b;
+}
+
+main {
+  padding: 14px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.update {
+  color: #9fb0c7;
+  font-size: 12px;
+  margin: 8px 2px 14px;
+}
+
+.current {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.card {
+  background: #101f33;
+  border: 1px solid #20334d;
+  border-radius: 14px;
+  padding: 15px;
+}
+
+.card .label {
+  color: #8fa3bd;
+  font-size: 12px;
+}
+
+.card .value {
+  margin-top: 5px;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.big {
+  grid-column: span 2;
+  text-align: center;
+}
+
+.big .value {
+  font-size: 46px;
+}
+
+.section-title {
+  margin: 25px 2px 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.hours {
+  display: flex;
+  overflow-x: auto;
+  gap: 9px;
+  padding-bottom: 5px;
+}
+
+.hour {
+  min-width: 115px;
+  background: #101f33;
+  border: 1px solid #20334d;
+  border-radius: 13px;
+  padding: 12px;
+}
+
+.hour-time {
+  color: #a9b9cd;
+  font-size: 12px;
+}
+
+.hour-temp {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.hour-rain {
+  color: #6bbcff;
+  font-size: 13px;
+}
+
+.hour-mm {
+  color: #b7c4d5;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.footer {
+  margin: 25px 0;
+  color: #71839b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌦️ Yeniyalı Canlı Meteoroloji</h1>
+  <div class="subtitle">
+    Körfez / Kocaeli — Yeniyalı
+  </div>
+
+  <div id="status" class="status">
+    🟡 Veri bağlantısı kuruluyor...
+  </div>
+</header>
+
+<main>
+
+  <div id="update" class="update">
+    Veri bekleniyor...
+  </div>
+
+  <div class="current">
+
+    <div class="card big">
+      <div class="label">SICAKLIK</div>
+      <div id="temp" class="value">-- °C</div>
+    </div>
+
+    <div class="card">
+      <div class="label">NEM</div>
+      <div id="humidity" class="value">-- %</div>
+    </div>
+
+    <div class="card">
+      <div class="label">YAĞIŞ</div>
+      <div id="precip" class="value">-- mm</div>
+    </div>
+
+    <div class="card">
+      <div class="label">BULUT</div>
+      <div id="cloud" class="value">-- %</div>
+    </div>
+
+    <div class="card">
+      <div class="label">BASINÇ</div>
+      <div id="pressure" class="value">-- hPa</div>
+    </div>
+
+    <div class="card">
+      <div class="label">RÜZGÂR</div>
+      <div id="wind" class="value">-- km/sa</div>
+    </div>
+
+    <div class="card">
+      <div class="label">RÜZGÂR HAMLESİ</div>
+      <div id="gust" class="value">-- km/sa</div>
+    </div>
+
+    <div class="card">
+      <div class="label">HAVA</div>
+      <div id="weather" class="value">--</div>
+    </div>
+
+  </div>
+
+  <div class="section-title">
+    ☔ Önümüzdeki saatler
+  </div>
+
+  <div id="hours" class="hours">
+    <div class="hour">Veri bekleniyor...</div>
+  </div>
+
+  <div class="footer">
+    Kaynak: Open-Meteo hava modeli verileri.<br>
+    Konum: Körfez / Yeniyalı.
+  </div>
+
+</main>
+
+<script>
+
+const LAT = 40.767142;
+const LON = 29.779538;
+
+const API =
+  "https://api.open-meteo.com/v1/forecast" +
+  "?latitude=" + LAT +
+  "&longitude=" + LON +
+  "&current=" +
+  "temperature_2m," +
+  "relative_humidity_2m," +
+  "precipitation," +
+  "rain," +
+  "snowfall," +
+  "weather_code," +
+  "cloud_cover," +
+  "pressure_msl," +
+  "wind_speed_10m," +
+  "wind_gusts_10m" +
+  "&hourly=" +
+  "temperature_2m," +
+  "precipitation_probability," +
+  "precipitation," +
+  "rain," +
+  "snowfall," +
+  "weather_code," +
+  "cloud_cover," +
+  "wind_speed_10m" +
+  "&forecast_hours=24" +
+  "&timezone=Europe%2FIstanbul" +
+  "&wind_speed_unit=kmh" +
+  "&precipitation_unit=mm";
+
+function weatherText(code) {
+
+  const map = {
+    0: "☀️ Açık",
+    1: "🌤️ Çoğunlukla açık",
+    2: "⛅ Parçalı bulutlu",
+    3: "☁️ Kapalı",
+    45: "🌫️ Sis",
+    48: "🌫️ Donan sis",
+    51: "🌦️ Hafif çisenti",
+    53: "🌦️ Çisenti",
+    55: "🌧️ Yoğun çisenti",
+    61: "🌧️ Hafif yağmur",
+    63: "🌧️ Yağmur",
+    65: "🌧️ Kuvvetli yağmur",
+    71: "🌨️ Hafif kar",
+    73: "🌨️ Kar",
+    75: "❄️ Yoğun kar",
+    80: "🌦️ Hafif sağanak",
+    81: "🌧️ Sağanak",
+    82: "⛈️ Kuvvetli sağanak",
+    95: "⛈️ Gök gürültülü",
+    96: "⛈️ Dolu ihtimali",
+    99: "⛈️ Kuvvetli dolu ihtimali"
+  };
+
+  return map[code] || "🌡️ Belirsiz";
+}
+
+function formatHour(time) {
+  const d = new Date(time);
+  return d.toLocaleTimeString("tr-TR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+async function loadWeather() {
+
+  const status = document.getElementById("status");
+
+  try {
+
+    status.className = "status";
+    status.textContent = "🟡 Veri güncelleniyor...";
+
+    const response = await fetch(API, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("API HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.current) {
+      throw new Error("API geçerli veri döndürmedi.");
+    }
+
+    const c = data.current;
+
+    document.getElementById("temp").textContent =
+      Math.round(c.temperature_2m) + " °C";
+
+    document.getElementById("humidity").textContent =
+      Math.round(c.relative_humidity_2m) + " %";
+
+    document.getElementById("precip").textContent =
+      Number(c.precipitation).toFixed(1) + " mm";
+
+    document.getElementById("cloud").textContent =
+      Math.round(c.cloud_cover) + " %";
+
+    document.getElementById("pressure").textContent =
+      Math.round(c.pressure_msl) + " hPa";
+
+    document.getElementById("wind").textContent =
+      Math.round(c.wind_speed_10m) + " km/sa";
+
+    document.getElementById("gust").textContent =
+      Math.round(c.wind_gusts_10m) + " km/sa";
+
+    document.getElementById("weather").textContent =
+      weatherText(c.weather_code);
+
+    const now = new Date();
+
+    document.getElementById("update").textContent =
+      "Son güncelleme: " +
+      now.toLocaleString("tr-TR");
+
+    const h = data.hourly;
+
+    let html = "";
+
+    for (let i = 0; i < Math.min(24, h.time.length); i++) {
+
+      const rainChance =
+        h.precipitation_probability[i] ?? 0;
+
+      const precipitation =
+        h.precipitation[i] ?? 0;
+
+      const temp =
+        h.temperature_2m[i];
+
+      const code =
+        h.weather_code[i];
+
+      html += `
+        <div class="hour">
+
+          <div class="hour-time">
+            ${formatHour(h.time[i])}
+          </div>
+
+          <div class="hour-temp">
+            ${Math.round(temp)}°
+          </div>
+
+          <div>
+            ${weatherText(code)}
+          </div>
+
+          <div class="hour-rain">
+            ☔ ${Math.round(rainChance)}%
+          </div>
+
+          <div class="hour-mm">
+            💧 ${Number(precipitation).toFixed(1)} mm
+          </div>
+
+        </div>
+      `;
+    }
+
+    document.getElementById("hours").innerHTML = html;
+
+    status.className = "status ok";
+    status.textContent =
+      "🟢 CANLI VERİ GELİYOR";
+
+  } catch (error) {
+
+    console.error(error);
+
+    status.className = "status error";
+
+    status.textContent =
+      "🔴 VERİ ALINAMADI: " + error.message;
+
+  }
+}
+
+loadWeather();
+
+/*
+  5 dakikada bir güncelle.
+*/
+setInterval(loadWeather, 5 * 60 * 1000);
+
+</script>
+
+</body>
+</html>
